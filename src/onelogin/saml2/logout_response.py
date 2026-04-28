@@ -47,11 +47,7 @@ class OneLogin_Saml2_Logout_Response(object):
         :return: The Issuer
         :rtype: string
         """
-        issuer = None
-        issuer_nodes = self._query("/samlp:LogoutResponse/saml:Issuer")
-        if len(issuer_nodes) == 1:
-            issuer = OneLogin_Saml2_XML.element_text(issuer_nodes[0])
-        return issuer
+        pass
 
     def get_status(self):
         """
@@ -59,11 +55,7 @@ class OneLogin_Saml2_Logout_Response(object):
         :return: The Status
         :rtype: string
         """
-        entries = self._query("/samlp:LogoutResponse/samlp:Status/samlp:StatusCode")
-        if len(entries) == 0:
-            return None
-        status = entries[0].attrib["Value"]
-        return status
+        pass
 
     def is_valid(self, request_data, request_id=None, raise_exceptions=False):
         """
@@ -77,56 +69,7 @@ class OneLogin_Saml2_Logout_Response(object):
         :return: Returns if the SAML LogoutResponse is or not valid
         :rtype: boolean
         """
-        self._error = None
-        try:
-            idp_data = self._settings.get_idp_data()
-            idp_entity_id = idp_data["entityId"]
-            get_data = request_data["get_data"]
-
-            if self._settings.is_strict():
-                res = OneLogin_Saml2_XML.validate_xml(self.document, "saml-schema-protocol-2.0.xsd", self._settings.is_debug_active())
-                if isinstance(res, str):
-                    raise OneLogin_Saml2_ValidationError("Invalid SAML Logout Request. Not match the saml-schema-protocol-2.0.xsd", OneLogin_Saml2_ValidationError.INVALID_XML_FORMAT)
-
-                security = self._settings.get_security_data()
-
-                # Check if the InResponseTo of the Logout Response matches the ID of the Logout Request (requestId) if provided
-                in_response_to = self.get_in_response_to()
-                if request_id is not None and in_response_to and in_response_to != request_id:
-                    raise OneLogin_Saml2_ValidationError(
-                        "The InResponseTo of the Logout Response: %s, does not match the ID of the Logout request sent by the SP: %s" % (in_response_to, request_id),
-                        OneLogin_Saml2_ValidationError.WRONG_INRESPONSETO,
-                    )
-
-                # Check issuer
-                issuer = self.get_issuer()
-                if issuer is not None and issuer != idp_entity_id:
-                    raise OneLogin_Saml2_ValidationError(
-                        "Invalid issuer in the Logout Response (expected %(idpEntityId)s, got %(issuer)s)" % {"idpEntityId": idp_entity_id, "issuer": issuer},
-                        OneLogin_Saml2_ValidationError.WRONG_ISSUER,
-                    )
-
-                current_url = OneLogin_Saml2_Utils.get_self_url_no_query(request_data)
-
-                # Check destination
-                destination = self.document.get("Destination", None)
-                if destination:
-                    if not OneLogin_Saml2_Utils.normalize_url(url=destination).startswith(OneLogin_Saml2_Utils.normalize_url(url=current_url)):
-                        raise OneLogin_Saml2_ValidationError("The LogoutResponse was received at %s instead of %s" % (current_url, destination), OneLogin_Saml2_ValidationError.WRONG_DESTINATION)
-
-                if security["wantMessagesSigned"]:
-                    if "Signature" not in get_data:
-                        raise OneLogin_Saml2_ValidationError("The Message of the Logout Response is not signed and the SP require it", OneLogin_Saml2_ValidationError.NO_SIGNED_MESSAGE)
-            return True
-        # pylint: disable=R0801
-        except Exception as err:
-            self._error = str(err)
-            debug = self._settings.is_debug_active()
-            if debug:
-                print(err)
-            if raise_exceptions:
-                raise
-            return False
+        pass
 
     def _query(self, query):
         """
@@ -136,7 +79,7 @@ class OneLogin_Saml2_Logout_Response(object):
         :return: The queried node
         :rtype: Element
         """
-        return OneLogin_Saml2_XML.query(self.document, query)
+        pass
 
     def build(self, in_response_to, status=OneLogin_Saml2_Constants.STATUS_SUCCESS):
         """
@@ -146,22 +89,7 @@ class OneLogin_Saml2_Logout_Response(object):
         :param: status: The status of the response
         :type: status: string
         """
-        sp_data = self._settings.get_sp_data()
-
-        self.id = self._generate_request_id()
-
-        issue_instant = OneLogin_Saml2_Utils.parse_time_to_SAML(OneLogin_Saml2_Utils.now())
-
-        logout_response = OneLogin_Saml2_Templates.LOGOUT_RESPONSE % {
-            "id": self.id,
-            "issue_instant": issue_instant,
-            "destination": self._settings.get_idp_slo_response_url(),
-            "in_response_to": in_response_to,
-            "entity_id": sp_data["entityId"],
-            "status": status,
-        }
-
-        self._logout_response = logout_response
+        pass
 
     def get_in_response_to(self):
         """
@@ -169,7 +97,7 @@ class OneLogin_Saml2_Logout_Response(object):
         :returns: ID of LogoutRequest this LogoutResponse is in response to or None if it is not present
         :rtype: str
         """
-        return self.document.get("InResponseTo")
+        pass
 
     def get_response(self, deflate=True):
         """
@@ -179,17 +107,13 @@ class OneLogin_Saml2_Logout_Response(object):
         :return: Logout Response maybe deflated and base64 encoded
         :rtype: string
         """
-        if deflate:
-            response = OneLogin_Saml2_Utils.deflate_and_base64_encode(self._logout_response)
-        else:
-            response = OneLogin_Saml2_Utils.b64encode(self._logout_response)
-        return response
+        pass
 
     def get_error(self):
         """
         After executing a validation process, if it fails this method returns the cause
         """
-        return self._error
+        pass
 
     def get_xml(self):
         """
@@ -198,10 +122,10 @@ class OneLogin_Saml2_Logout_Response(object):
         :return: XML response body
         :rtype: string
         """
-        return self._logout_response
+        pass
 
     def _generate_request_id(self):
         """
         Generate an unique logout response ID.
         """
-        return OneLogin_Saml2_Utils.generate_unique_id()
+        pass

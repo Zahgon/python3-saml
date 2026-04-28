@@ -63,39 +63,29 @@ class RestrictedElement(_etree.ElementBase):
     blacklist = (_etree._Entity, _etree._ProcessingInstruction, _etree._Comment)
 
     def _filter(self, iterator):
-        blacklist = self.blacklist
-        for child in iterator:
-            if isinstance(child, blacklist):
-                continue
-            yield child
+        pass
 
     def __iter__(self):
         iterator = super(RestrictedElement, self).__iter__()
         return self._filter(iterator)
 
     def iterchildren(self, tag=None, reversed=False):
-        iterator = super(RestrictedElement, self).iterchildren(tag=tag, reversed=reversed)
-        return self._filter(iterator)
+        pass
 
     def iter(self, tag=None, *tags):
-        iterator = super(RestrictedElement, self).iter(tag=tag, *tags)
-        return self._filter(iterator)
+        pass
 
     def iterdescendants(self, tag=None, *tags):
-        iterator = super(RestrictedElement, self).iterdescendants(tag=tag, *tags)
-        return self._filter(iterator)
+        pass
 
     def itersiblings(self, tag=None, preceding=False):
-        iterator = super(RestrictedElement, self).itersiblings(tag=tag, preceding=preceding)
-        return self._filter(iterator)
+        pass
 
     def getchildren(self):
-        iterator = super(RestrictedElement, self).__iter__()
-        return list(self._filter(iterator))
+        pass
 
     def getiterator(self, tag=None):
-        iterator = super(RestrictedElement, self).getiterator(tag)
-        return self._filter(iterator)
+        pass
 
 
 class GlobalParserTLS(threading.local):
@@ -150,11 +140,7 @@ def check_docinfo(elementtree, forbid_dtd=False, forbid_entities=True):
 
 
 def parse(source, parser=None, base_url=None, forbid_dtd=True, forbid_entities=True):
-    if parser is None:
-        parser = getDefaultParser()
-    elementtree = _etree.parse(source, parser, base_url=base_url)
-    check_docinfo(elementtree, forbid_dtd, forbid_entities)
-    return elementtree
+    pass
 
 
 def fromstring(text, parser=None, base_url=None, forbid_dtd=True, forbid_entities=True):

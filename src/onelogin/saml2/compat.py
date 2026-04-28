@@ -25,9 +25,7 @@ if isinstance(b"", type("")):  # py 2.x
 
     def utf8(data):
         """return utf8-encoded string"""
-        if isinstance(data, basestring):
-            return data.decode("utf8")
-        return unicode(data)
+        pass
 
     def to_string(data):
         """return string"""
@@ -48,9 +46,7 @@ else:  # py 3.x
 
     def utf8(data):
         """return utf8-encoded string"""
-        if isinstance(data, bytes):
-            return data.decode("utf8")
-        return str(data)
+        pass
 
     def to_string(data):
         """convert to string"""

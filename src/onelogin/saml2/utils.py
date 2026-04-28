@@ -43,13 +43,7 @@ def return_false_on_exception(func):
 
     @wraps(func)
     def exceptfalse(*args, **kwargs):
-        if not kwargs.pop("raise_exceptions", False):
-            try:
-                return func(*args, **kwargs)
-            except Exception:
-                return False
-        else:
-            return func(*args, **kwargs)
+        pass
 
     return exceptfalse
 
@@ -85,8 +79,7 @@ class OneLogin_Saml2_Utils(object):
         :return: the escaped url
         :rtype str
         """
-        encoded = quote_plus(url)
-        return re.sub(r"%[A-F0-9]{2}", lambda m: m.group(0).lower(), encoded) if lowercase_urlencoding else encoded
+        pass
 
     @staticmethod
     def b64encode(data):
@@ -108,13 +101,7 @@ class OneLogin_Saml2_Utils(object):
         :returns: the string after decoding and inflating
         :rtype: string
         """
-        encoded = OneLogin_Saml2_Utils.b64decode(value)
-        try:
-            return zlib.decompress(encoded, -15)
-        except zlib.error:
-            if not ignore_zip:
-                raise
-        return encoded
+        pass
 
     @staticmethod
     def deflate_and_base64_encode(value):
@@ -125,7 +112,7 @@ class OneLogin_Saml2_Utils(object):
         :returns: The deflated and encoded string
         :rtype: string
         """
-        return OneLogin_Saml2_Utils.b64encode(zlib.compress(compat.to_bytes(value))[2:-4])
+        pass
 
     @staticmethod
     def format_cert(cert, heads=True):
@@ -141,18 +128,7 @@ class OneLogin_Saml2_Utils(object):
         :returns: Formatted cert
         :rtype: string
         """
-        x509_cert = cert.replace("\x0D", "")
-        x509_cert = x509_cert.replace("\r", "")
-        x509_cert = x509_cert.replace("\n", "")
-        if len(x509_cert) > 0:
-            x509_cert = x509_cert.replace("-----BEGIN CERTIFICATE-----", "")
-            x509_cert = x509_cert.replace("-----END CERTIFICATE-----", "")
-            x509_cert = x509_cert.replace(" ", "")
-
-            if heads:
-                x509_cert = "-----BEGIN CERTIFICATE-----\n" + "\n".join(wrap(x509_cert, 64)) + "\n-----END CERTIFICATE-----\n"
-
-        return x509_cert
+        pass
 
     @staticmethod
     def format_private_key(key, heads=True):
@@ -168,23 +144,7 @@ class OneLogin_Saml2_Utils(object):
         :returns: Formated private key
         :rtype: string
         """
-        private_key = key.replace("\x0D", "")
-        private_key = private_key.replace("\r", "")
-        private_key = private_key.replace("\n", "")
-        if len(private_key) > 0:
-            if private_key.find("-----BEGIN PRIVATE KEY-----") != -1:
-                private_key = private_key.replace("-----BEGIN PRIVATE KEY-----", "")
-                private_key = private_key.replace("-----END PRIVATE KEY-----", "")
-                private_key = private_key.replace(" ", "")
-                if heads:
-                    private_key = "-----BEGIN PRIVATE KEY-----\n" + "\n".join(wrap(private_key, 64)) + "\n-----END PRIVATE KEY-----\n"
-            else:
-                private_key = private_key.replace("-----BEGIN RSA PRIVATE KEY-----", "")
-                private_key = private_key.replace("-----END RSA PRIVATE KEY-----", "")
-                private_key = private_key.replace(" ", "")
-                if heads:
-                    private_key = "-----BEGIN RSA PRIVATE KEY-----\n" + "\n".join(wrap(private_key, 64)) + "\n-----END RSA PRIVATE KEY-----\n"
-        return private_key
+        pass
 
     @staticmethod
     def redirect(url, parameters={}, request_data={}):
@@ -203,40 +163,7 @@ class OneLogin_Saml2_Utils(object):
         :returns: Url
         :rtype: string
         """
-        assert isinstance(url, compat.str_type)
-        assert isinstance(parameters, dict)
-
-        if url.startswith("/"):
-            url = "%s%s" % (OneLogin_Saml2_Utils.get_self_url_host(request_data), url)
-
-        # Verify that the URL is to a http or https site.
-        if re.search("^https?://", url, flags=re.IGNORECASE) is None:
-            raise OneLogin_Saml2_Error("Redirect to invalid URL: " + url, OneLogin_Saml2_Error.REDIRECT_INVALID_URL)
-
-        # Add encoded parameters
-        if url.find("?") < 0:
-            param_prefix = "?"
-        else:
-            param_prefix = "&"
-
-        for name, value in parameters.items():
-
-            if value is None:
-                param = OneLogin_Saml2_Utils.escape_url(name)
-            elif isinstance(value, list):
-                param = ""
-                for val in value:
-                    param += OneLogin_Saml2_Utils.escape_url(name) + "[]=" + OneLogin_Saml2_Utils.escape_url(val) + "&"
-                if len(param) > 0:
-                    param = param[0:-1]
-            else:
-                param = OneLogin_Saml2_Utils.escape_url(name) + "=" + OneLogin_Saml2_Utils.escape_url(value)
-
-            if param:
-                url += param_prefix + param
-                param_prefix = "&"
-
-        return url
+        pass
 
     @staticmethod
     def get_self_url_host(request_data):
@@ -250,20 +177,7 @@ class OneLogin_Saml2_Utils(object):
         :return: Url
         :rtype: string
         """
-        current_host = OneLogin_Saml2_Utils.get_self_host(request_data)
-        protocol = "https" if OneLogin_Saml2_Utils.is_https(request_data) else "http"
-
-        if request_data.get("server_port") is not None:
-            warnings.warn(
-                "The server_port key in request data is deprecated. " "The http_host key should include a port, if required.",
-                category=DeprecationWarning,
-            )
-            port_suffix = ":%s" % request_data["server_port"]
-            if not current_host.endswith(port_suffix):
-                if not ((protocol == "https" and port_suffix == ":443") or (protocol == "http" and port_suffix == ":80")):
-                    current_host += port_suffix
-
-        return "%s://%s" % (protocol, current_host)
+        pass
 
     @staticmethod
     def get_self_host(request_data):
@@ -276,12 +190,7 @@ class OneLogin_Saml2_Utils(object):
         :return: The current host
         :rtype: string
         """
-        if "http_host" in request_data:
-            return request_data["http_host"]
-        elif "server_name" in request_data:
-            warnings.warn("The server_name key in request data is undocumented & deprecated.", category=DeprecationWarning)
-            return request_data["server_name"]
-        raise Exception("No hostname defined")
+        pass
 
     @staticmethod
     def is_https(request_data):
@@ -294,10 +203,7 @@ class OneLogin_Saml2_Utils(object):
         :return: False if https is not active
         :rtype: boolean
         """
-        is_https = "https" in request_data and request_data["https"] != "off"
-        # TODO: this use of server_port should be removed too
-        is_https = is_https or ("server_port" in request_data and str(request_data["server_port"]) == "443")
-        return is_https
+        pass
 
     @staticmethod
     def get_self_url_no_query(request_data):
@@ -310,18 +216,7 @@ class OneLogin_Saml2_Utils(object):
         :return: The url of current host + current view
         :rtype: string
         """
-        self_url_host = OneLogin_Saml2_Utils.get_self_url_host(request_data)
-        script_name = request_data["script_name"]
-        if script_name:
-            if script_name[0] != "/":
-                script_name = "/" + script_name
-        else:
-            script_name = ""
-        self_url_no_query = self_url_host + script_name
-        if "path_info" in request_data:
-            self_url_no_query += request_data["path_info"]
-
-        return self_url_no_query
+        pass
 
     @staticmethod
     def get_self_routed_url_no_query(request_data):
@@ -334,14 +229,7 @@ class OneLogin_Saml2_Utils(object):
         :return: The url of current host + current view
         :rtype: string
         """
-        self_url_host = OneLogin_Saml2_Utils.get_self_url_host(request_data)
-        route = ""
-        if "request_uri" in request_data and request_data["request_uri"]:
-            route = request_data["request_uri"]
-            if "query_string" in request_data and request_data["query_string"]:
-                route = route.replace(request_data["query_string"], "")
-
-        return self_url_host + route
+        pass
 
     @staticmethod
     def get_self_url(request_data):
@@ -354,17 +242,7 @@ class OneLogin_Saml2_Utils(object):
         :return: The url of current host + current view + query
         :rtype: string
         """
-        self_url_host = OneLogin_Saml2_Utils.get_self_url_host(request_data)
-
-        request_uri = ""
-        if "request_uri" in request_data:
-            request_uri = request_data["request_uri"]
-            if not request_uri.startswith("/"):
-                match = re.search("^https?://[^/]*(/.*)", request_uri)
-                if match is not None:
-                    request_uri = match.groups()[0]
-
-        return self_url_host + request_uri
+        pass
 
     @staticmethod
     def generate_unique_id():
@@ -374,7 +252,7 @@ class OneLogin_Saml2_Utils(object):
         :return: A unique string
         :rtype: string
         """
-        return "ONELOGIN_%s" % sha1(compat.to_bytes(uuid4().hex)).hexdigest()
+        pass
 
     @staticmethod
     def parse_time_to_SAML(time):
@@ -388,8 +266,7 @@ class OneLogin_Saml2_Utils(object):
         :return: SAML2 timestamp.
         :rtype: string
         """
-        data = datetime.fromtimestamp(float(time), timezone.utc)
-        return data.strftime(OneLogin_Saml2_Utils.TIME_FORMAT)
+        pass
 
     @staticmethod
     def parse_SAML_to_time(timestr):
@@ -403,18 +280,7 @@ class OneLogin_Saml2_Utils(object):
         :return: Converted to a unix timestamp.
         :rtype: int
         """
-        try:
-            data = datetime.strptime(timestr, OneLogin_Saml2_Utils.TIME_FORMAT).replace(tzinfo=timezone.utc)
-        except ValueError:
-            try:
-                data = datetime.strptime(timestr, OneLogin_Saml2_Utils.TIME_FORMAT_2).replace(tzinfo=timezone.utc)
-            except ValueError:
-                elem = OneLogin_Saml2_Utils.TIME_FORMAT_WITH_FRAGMENT.match(timestr)
-                if not elem:
-                    raise Exception("time data %s does not match format %s" % (timestr, r"yyyy-mm-ddThh:mm:ss(\.s+)?Z"))
-                data = datetime.strptime(elem.groups()[0] + "Z", OneLogin_Saml2_Utils.TIME_FORMAT).replace(tzinfo=timezone.utc)
-
-        return int(data.timestamp())
+        pass
 
     @staticmethod
     def now():
@@ -422,7 +288,7 @@ class OneLogin_Saml2_Utils(object):
         :return: unix timestamp of actual time.
         :rtype: int
         """
-        return int(datetime.now(timezone.utc).timestamp())
+        pass
 
     @staticmethod
     def parse_duration(duration, timestamp=None):
@@ -439,15 +305,7 @@ class OneLogin_Saml2_Utils(object):
         :return: The new timestamp, after the duration is applied.
         :rtype: int
         """
-        assert isinstance(duration, compat.str_type)
-        assert timestamp is None or isinstance(timestamp, int)
-
-        timedelta = duration_parser(duration)
-        if timestamp is None:
-            data = datetime.now(timezone.utc) + timedelta
-        else:
-            data = datetime.fromtimestamp(timestamp, timezone.utc) + timedelta
-        return int(data.timestamp())
+        pass
 
     @staticmethod
     def get_expire_time(cache_duration=None, valid_until=None):
@@ -463,31 +321,14 @@ class OneLogin_Saml2_Utils(object):
         :return: The expiration time.
         :rtype: int
         """
-        expire_time = None
-
-        if cache_duration is not None:
-            expire_time = OneLogin_Saml2_Utils.parse_duration(cache_duration)
-
-        if valid_until is not None:
-            if isinstance(valid_until, int):
-                valid_until_time = valid_until
-            else:
-                valid_until_time = OneLogin_Saml2_Utils.parse_SAML_to_time(valid_until)
-            if expire_time is None or expire_time > valid_until_time:
-                expire_time = valid_until_time
-
-        if expire_time is not None:
-            return "%d" % expire_time
-        return None
+        pass
 
     @staticmethod
     def delete_local_session(callback=None):
         """
         Deletes the local session.
         """
-
-        if callback is not None:
-            callback()
+        pass
 
     @staticmethod
     def calculate_x509_fingerprint(x509_cert, alg="sha1"):
@@ -503,43 +344,7 @@ class OneLogin_Saml2_Utils(object):
         :returns: fingerprint
         :rtype: string
         """
-        assert isinstance(x509_cert, compat.str_type)
-
-        lines = x509_cert.split("\n")
-        data = ""
-        inData = False
-
-        for line in lines:
-            # Remove '\r' from end of line if present.
-            line = line.rstrip()
-            if not inData:
-                if line == "-----BEGIN CERTIFICATE-----":
-                    inData = True
-                elif line == "-----BEGIN PUBLIC KEY-----" or line == "-----BEGIN RSA PRIVATE KEY-----":
-                    # This isn't an X509 certificate.
-                    return None
-            else:
-                if line == "-----END CERTIFICATE-----":
-                    break
-
-                # Append the current line to the certificate data.
-                data += line
-
-        if not data:
-            return None
-
-        decoded_data = base64.b64decode(compat.to_bytes(data))
-
-        if alg == "sha512":
-            fingerprint = sha512(decoded_data)
-        elif alg == "sha384":
-            fingerprint = sha384(decoded_data)
-        elif alg == "sha256":
-            fingerprint = sha256(decoded_data)
-        else:
-            fingerprint = sha1(decoded_data)
-
-        return fingerprint.hexdigest().lower()
+        pass
 
     @staticmethod
     def format_finger_print(fingerprint):
@@ -552,8 +357,7 @@ class OneLogin_Saml2_Utils(object):
         :returns: Formatted fingerprint
         :rtype: string
         """
-        formatted_fingerprint = fingerprint.replace(":", "")
-        return formatted_fingerprint.lower()
+        pass
 
     @staticmethod
     def generate_name_id(value, sp_nq, sp_format=None, cert=None, debug=False, nq=None):
@@ -581,39 +385,7 @@ class OneLogin_Saml2_Utils(object):
         :param nq: IDP Name Qualifier
         :type: string
         """
-
-        root = OneLogin_Saml2_XML.make_root("{%s}container" % OneLogin_Saml2_Constants.NS_SAML)
-        name_id = OneLogin_Saml2_XML.make_child(root, "{%s}NameID" % OneLogin_Saml2_Constants.NS_SAML)
-        if sp_nq is not None:
-            name_id.set("SPNameQualifier", sp_nq)
-        if sp_format is not None:
-            name_id.set("Format", sp_format)
-        if nq is not None:
-            name_id.set("NameQualifier", nq)
-        name_id.text = value
-
-        if cert is not None:
-            xmlsec.enable_debug_trace(debug)
-
-            # Load the public cert
-            manager = xmlsec.KeysManager()
-            manager.add_key(xmlsec.Key.from_memory(cert, xmlsec.KeyFormat.CERT_PEM, None))
-
-            # Prepare for encryption
-            enc_data = xmlsec.template.encrypted_data_create(root, xmlsec.Transform.AES128, type=xmlsec.EncryptionType.ELEMENT, ns="xenc")
-
-            xmlsec.template.encrypted_data_ensure_cipher_value(enc_data)
-            key_info = xmlsec.template.encrypted_data_ensure_key_info(enc_data, ns="dsig")
-            enc_key = xmlsec.template.add_encrypted_key(key_info, xmlsec.Transform.RSA_OAEP)
-            xmlsec.template.encrypted_data_ensure_cipher_value(enc_key)
-
-            # Encrypt!
-            enc_ctx = xmlsec.EncryptionContext(manager)
-            enc_ctx.key = xmlsec.Key.generate(xmlsec.KeyData.AES, 128, xmlsec.KeyDataType.SESSION)
-            enc_data = enc_ctx.encrypt_xml(enc_data, name_id)
-            return "<saml:EncryptedID>" + compat.to_string(OneLogin_Saml2_XML.to_string(enc_data)) + "</saml:EncryptedID>"
-        else:
-            return OneLogin_Saml2_XML.extract_tag_text(root, "saml:NameID")
+        pass
 
     @staticmethod
     def get_status(dom):
@@ -626,28 +398,7 @@ class OneLogin_Saml2_Utils(object):
         :returns: The Status, an array with the code and a message.
         :rtype: dict
         """
-        status = {}
-
-        status_entry = OneLogin_Saml2_XML.query(dom, "/samlp:Response/samlp:Status")
-        if len(status_entry) != 1:
-            raise OneLogin_Saml2_ValidationError("Missing Status on response", OneLogin_Saml2_ValidationError.MISSING_STATUS)
-
-        code_entry = OneLogin_Saml2_XML.query(dom, "/samlp:Response/samlp:Status/samlp:StatusCode", status_entry[0])
-        if len(code_entry) != 1:
-            raise OneLogin_Saml2_ValidationError("Missing Status Code on response", OneLogin_Saml2_ValidationError.MISSING_STATUS_CODE)
-        code = code_entry[0].values()[0]
-        status["code"] = code
-
-        status["msg"] = ""
-        message_entry = OneLogin_Saml2_XML.query(dom, "/samlp:Response/samlp:Status/samlp:StatusMessage", status_entry[0])
-        if len(message_entry) == 0:
-            subcode_entry = OneLogin_Saml2_XML.query(dom, "/samlp:Response/samlp:Status/samlp:StatusCode/samlp:StatusCode", status_entry[0])
-            if len(subcode_entry) == 1:
-                status["msg"] = subcode_entry[0].values()[0]
-        elif len(message_entry) == 1:
-            status["msg"] = OneLogin_Saml2_XML.element_text(message_entry[0])
-
-        return status
+        pass
 
     @staticmethod
     def decrypt_element(encrypted_data, key, debug=False, inplace=False):
@@ -669,20 +420,7 @@ class OneLogin_Saml2_Utils(object):
         :returns: The decrypted element.
         :rtype: lxml.etree.Element
         """
-
-        if isinstance(encrypted_data, Element):
-            encrypted_data = OneLogin_Saml2_XML.to_etree(str(encrypted_data.toxml()))
-        if not inplace and isinstance(encrypted_data, OneLogin_Saml2_XML._element_class):
-            encrypted_data = deepcopy(encrypted_data)
-        elif isinstance(encrypted_data, OneLogin_Saml2_XML._text_class):
-            encrypted_data = OneLogin_Saml2_XML._parse_etree(encrypted_data)
-
-        xmlsec.enable_debug_trace(debug)
-        manager = xmlsec.KeysManager()
-
-        manager.add_key(xmlsec.Key.from_memory(key, xmlsec.KeyFormat.PEM, None))
-        enc_ctx = xmlsec.EncryptionContext(manager)
-        return enc_ctx.decrypt(encrypted_data)
+        pass
 
     @staticmethod
     def add_sign(xml, key, cert, debug=False, sign_algorithm=OneLogin_Saml2_Constants.RSA_SHA256, digest_algorithm=OneLogin_Saml2_Constants.SHA256):
@@ -711,69 +449,7 @@ class OneLogin_Saml2_Utils(object):
         :returns: Signed XML
         :rtype: string
         """
-        if xml is None or xml == "":
-            raise Exception("Empty string supplied as input")
-
-        elem = OneLogin_Saml2_XML.to_etree(xml)
-
-        sign_algorithm_transform_map = {
-            OneLogin_Saml2_Constants.DSA_SHA1: xmlsec.Transform.DSA_SHA1,
-            OneLogin_Saml2_Constants.RSA_SHA1: xmlsec.Transform.RSA_SHA1,
-            OneLogin_Saml2_Constants.RSA_SHA256: xmlsec.Transform.RSA_SHA256,
-            OneLogin_Saml2_Constants.RSA_SHA384: xmlsec.Transform.RSA_SHA384,
-            OneLogin_Saml2_Constants.RSA_SHA512: xmlsec.Transform.RSA_SHA512,
-        }
-        sign_algorithm_transform = sign_algorithm_transform_map.get(sign_algorithm, xmlsec.Transform.RSA_SHA256)
-
-        signature = xmlsec.template.create(elem, xmlsec.Transform.EXCL_C14N, sign_algorithm_transform, ns="ds")
-
-        issuer = OneLogin_Saml2_XML.query(elem, "//saml:Issuer")
-        if len(issuer) > 0:
-            issuer = issuer[0]
-            issuer.addnext(signature)
-            elem_to_sign = issuer.getparent()
-        else:
-            entity_descriptor = OneLogin_Saml2_XML.query(elem, "//md:EntityDescriptor")
-            if len(entity_descriptor) > 0:
-                elem.insert(0, signature)
-            else:
-                elem[0].insert(0, signature)
-            elem_to_sign = elem
-
-        elem_id = elem_to_sign.get("ID", None)
-        if elem_id is not None:
-            if elem_id:
-                elem_id = "#" + elem_id
-        else:
-            generated_id = generated_id = OneLogin_Saml2_Utils.generate_unique_id()
-            elem_id = "#" + generated_id
-            elem_to_sign.attrib["ID"] = generated_id
-
-        xmlsec.enable_debug_trace(debug)
-        xmlsec.tree.add_ids(elem_to_sign, ["ID"])
-
-        digest_algorithm_transform_map = {
-            OneLogin_Saml2_Constants.SHA1: xmlsec.Transform.SHA1,
-            OneLogin_Saml2_Constants.SHA256: xmlsec.Transform.SHA256,
-            OneLogin_Saml2_Constants.SHA384: xmlsec.Transform.SHA384,
-            OneLogin_Saml2_Constants.SHA512: xmlsec.Transform.SHA512,
-        }
-        digest_algorithm_transform = digest_algorithm_transform_map.get(digest_algorithm, xmlsec.Transform.SHA256)
-
-        ref = xmlsec.template.add_reference(signature, digest_algorithm_transform, uri=elem_id)
-        xmlsec.template.add_transform(ref, xmlsec.Transform.ENVELOPED)
-        xmlsec.template.add_transform(ref, xmlsec.Transform.EXCL_C14N)
-        key_info = xmlsec.template.ensure_key_info(signature)
-        xmlsec.template.add_x509_data(key_info)
-
-        dsig_ctx = xmlsec.SignatureContext()
-        sign_key = xmlsec.Key.from_memory(key, xmlsec.KeyFormat.PEM, None)
-        sign_key.load_cert_from_memory(cert, xmlsec.KeyFormat.PEM)
-
-        dsig_ctx.key = sign_key
-        dsig_ctx.sign(signature)
-
-        return OneLogin_Saml2_XML.to_string(elem)
+        pass
 
     @staticmethod
     @return_false_on_exception
@@ -808,37 +484,7 @@ class OneLogin_Saml2_Utils(object):
         :param raise_exceptions: Whether to return false on failure or raise an exception
         :type raise_exceptions: Boolean
         """
-        if xml is None or xml == "":
-            raise Exception("Empty string supplied as input")
-
-        elem = OneLogin_Saml2_XML.to_etree(xml)
-        xmlsec.enable_debug_trace(debug)
-        xmlsec.tree.add_ids(elem, ["ID"])
-
-        if xpath:
-            signature_nodes = OneLogin_Saml2_XML.query(elem, xpath)
-        else:
-            signature_nodes = OneLogin_Saml2_XML.query(elem, OneLogin_Saml2_Utils.RESPONSE_SIGNATURE_XPATH)
-
-            if len(signature_nodes) == 0:
-                signature_nodes = OneLogin_Saml2_XML.query(elem, OneLogin_Saml2_Utils.ASSERTION_SIGNATURE_XPATH)
-
-        if len(signature_nodes) == 1:
-            signature_node = signature_nodes[0]
-
-            if not multicerts:
-                return OneLogin_Saml2_Utils.validate_node_sign(signature_node, elem, cert, fingerprint, fingerprintalg, validatecert, debug, raise_exceptions=True)
-            else:
-                # If multiple certs are provided, I may ignore cert and
-                # fingerprint provided by the method and just check the
-                # certs multicerts
-                fingerprint = fingerprintalg = None
-                for cert in multicerts:
-                    if OneLogin_Saml2_Utils.validate_node_sign(signature_node, elem, cert, fingerprint, fingerprintalg, validatecert, False, raise_exceptions=False):
-                        return True
-                raise OneLogin_Saml2_ValidationError("Signature validation failed. SAML Response rejected.", OneLogin_Saml2_ValidationError.INVALID_SIGNATURE)
-        else:
-            raise OneLogin_Saml2_ValidationError("Expected exactly one signature node; got {}.".format(len(signature_nodes)), OneLogin_Saml2_ValidationError.WRONG_NUMBER_OF_SIGNATURES)
+        pass
 
     @staticmethod
     @return_false_on_exception
@@ -867,29 +513,7 @@ class OneLogin_Saml2_Utils(object):
         :param raise_exceptions: Whether to return false on failure or raise an exception
         :type raise_exceptions: Boolean
         """
-        if xml is None or xml == "":
-            raise Exception("Empty string supplied as input")
-
-        elem = OneLogin_Saml2_XML.to_etree(xml)
-        xmlsec.enable_debug_trace(debug)
-        xmlsec.tree.add_ids(elem, ["ID"])
-
-        signature_nodes = OneLogin_Saml2_XML.query(elem, "/md:EntitiesDescriptor/ds:Signature")
-
-        if len(signature_nodes) == 0:
-            signature_nodes += OneLogin_Saml2_XML.query(elem, "/md:EntityDescriptor/ds:Signature")
-
-            if len(signature_nodes) == 0:
-                signature_nodes += OneLogin_Saml2_XML.query(elem, "/md:EntityDescriptor/md:SPSSODescriptor/ds:Signature")
-                signature_nodes += OneLogin_Saml2_XML.query(elem, "/md:EntityDescriptor/md:IDPSSODescriptor/ds:Signature")
-
-        if len(signature_nodes) > 0:
-            for signature_node in signature_nodes:
-                # Raises exception if invalid
-                OneLogin_Saml2_Utils.validate_node_sign(signature_node, elem, cert, fingerprint, fingerprintalg, validatecert, debug, raise_exceptions=True)
-            return True
-        else:
-            raise Exception("Could not validate metadata signature: No signature nodes found.")
+        pass
 
     @staticmethod
     @return_false_on_exception
@@ -921,41 +545,7 @@ class OneLogin_Saml2_Utils(object):
         :param raise_exceptions: Whether to return false on failure or raise an exception
         :type raise_exceptions: Boolean
         """
-        if (cert is None or cert == "") and fingerprint:
-            x509_certificate_nodes = OneLogin_Saml2_XML.query(signature_node, "//ds:Signature/ds:KeyInfo/ds:X509Data/ds:X509Certificate")
-            if len(x509_certificate_nodes) > 0:
-                x509_certificate_node = x509_certificate_nodes[0]
-                x509_cert_value = OneLogin_Saml2_XML.element_text(x509_certificate_node)
-                x509_cert_value_formatted = OneLogin_Saml2_Utils.format_cert(x509_cert_value)
-                x509_fingerprint_value = OneLogin_Saml2_Utils.calculate_x509_fingerprint(x509_cert_value_formatted, fingerprintalg)
-                if fingerprint == x509_fingerprint_value:
-                    cert = x509_cert_value_formatted
-
-        if cert is None or cert == "":
-            raise OneLogin_Saml2_Error("Could not validate node signature: No certificate provided.", OneLogin_Saml2_Error.CERT_NOT_FOUND)
-
-        # Check if Reference URI is empty
-        # reference_elem = OneLogin_Saml2_XML.query(signature_node, '//ds:Reference')
-        # if len(reference_elem) > 0:
-        #     if reference_elem[0].get('URI') == '':
-        #         reference_elem[0].set('URI', '#%s' % signature_node.getparent().get('ID'))
-
-        if validatecert:
-            manager = xmlsec.KeysManager()
-            manager.load_cert_from_memory(cert, xmlsec.KeyFormat.CERT_PEM, xmlsec.KeyDataType.TRUSTED)
-            dsig_ctx = xmlsec.SignatureContext(manager)
-        else:
-            dsig_ctx = xmlsec.SignatureContext()
-            dsig_ctx.key = xmlsec.Key.from_memory(cert, xmlsec.KeyFormat.CERT_PEM, None)
-
-        dsig_ctx.set_enabled_key_data([xmlsec.KeyData.X509])
-
-        try:
-            dsig_ctx.verify(signature_node)
-        except Exception as err:
-            raise OneLogin_Saml2_ValidationError("Signature validation failed. SAML Response rejected. %s", OneLogin_Saml2_ValidationError.INVALID_SIGNATURE, str(err))
-
-        return True
+        pass
 
     @staticmethod
     def sign_binary(msg, key, algorithm=xmlsec.Transform.RSA_SHA256, debug=False):
@@ -974,14 +564,7 @@ class OneLogin_Saml2_Utils(object):
         :return signed message
         :rtype str
         """
-
-        if isinstance(msg, str):
-            msg = msg.encode("utf8")
-
-        xmlsec.enable_debug_trace(debug)
-        dsig_ctx = xmlsec.SignatureContext()
-        dsig_ctx.key = xmlsec.Key.from_memory(key, xmlsec.KeyFormat.PEM, None)
-        return dsig_ctx.sign_binary(compat.to_bytes(msg), algorithm)
+        pass
 
     @staticmethod
     def validate_binary_sign(signed_query, signature, cert=None, algorithm=OneLogin_Saml2_Constants.RSA_SHA256, debug=False):
@@ -1004,26 +587,7 @@ class OneLogin_Saml2_Utils(object):
         :param debug: Activate the xmlsec debug
         :type: bool
         """
-        try:
-            xmlsec.enable_debug_trace(debug)
-            dsig_ctx = xmlsec.SignatureContext()
-            dsig_ctx.key = xmlsec.Key.from_memory(cert, xmlsec.KeyFormat.CERT_PEM, None)
-
-            sign_algorithm_transform_map = {
-                OneLogin_Saml2_Constants.DSA_SHA1: xmlsec.Transform.DSA_SHA1,
-                OneLogin_Saml2_Constants.RSA_SHA1: xmlsec.Transform.RSA_SHA1,
-                OneLogin_Saml2_Constants.RSA_SHA256: xmlsec.Transform.RSA_SHA256,
-                OneLogin_Saml2_Constants.RSA_SHA384: xmlsec.Transform.RSA_SHA384,
-                OneLogin_Saml2_Constants.RSA_SHA512: xmlsec.Transform.RSA_SHA512,
-            }
-            sign_algorithm_transform = sign_algorithm_transform_map.get(algorithm, xmlsec.Transform.RSA_SHA256)
-
-            dsig_ctx.verify_binary(compat.to_bytes(signed_query), sign_algorithm_transform, compat.to_bytes(signature))
-            return True
-        except xmlsec.Error as e:
-            if debug:
-                print(e)
-            return False
+        pass
 
     @staticmethod
     def normalize_url(url):
@@ -1039,9 +603,4 @@ class OneLogin_Saml2_Utils(object):
         :returns: A normalized URL, or the given URL string if parsing fails
         :rtype: String
         """
-        try:
-            scheme, netloc, path, query, fragment = urlsplit(url)
-            normalized_url = urlunsplit((scheme.lower(), netloc.lower(), path, query, fragment))
-            return normalized_url
-        except Exception:
-            return url
+        pass

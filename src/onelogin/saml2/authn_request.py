@@ -139,7 +139,7 @@ class OneLogin_Saml2_Authn_Request(object):
         """
         Generate an unique request ID.
         """
-        return OneLogin_Saml2_Utils.generate_unique_id()
+        pass
 
     def get_request(self, deflate=True):
         """
@@ -149,11 +149,7 @@ class OneLogin_Saml2_Authn_Request(object):
         :return: AuthnRequest maybe deflated and base64 encoded
         :rtype: str object
         """
-        if deflate:
-            request = OneLogin_Saml2_Utils.deflate_and_base64_encode(self._authn_request)
-        else:
-            request = OneLogin_Saml2_Utils.b64encode(self._authn_request)
-        return request
+        pass
 
     def get_id(self):
         """
@@ -161,7 +157,7 @@ class OneLogin_Saml2_Authn_Request(object):
         :return: AuthNRequest ID
         :rtype: string
         """
-        return self._id
+        pass
 
     def get_xml(self):
         """
@@ -169,4 +165,4 @@ class OneLogin_Saml2_Authn_Request(object):
         :return: XML request body
         :rtype: string
         """
-        return self._authn_request
+        pass

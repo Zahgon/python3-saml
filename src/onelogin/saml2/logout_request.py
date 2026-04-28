@@ -116,11 +116,7 @@ class OneLogin_Saml2_Logout_Request(object):
         :return: Logout Request maybe deflated and base64 encoded
         :rtype: str object
         """
-        if deflate:
-            request = OneLogin_Saml2_Utils.deflate_and_base64_encode(self._logout_request)
-        else:
-            request = OneLogin_Saml2_Utils.b64encode(self._logout_request)
-        return request
+        pass
 
     def get_xml(self):
         """
@@ -129,7 +125,7 @@ class OneLogin_Saml2_Logout_Request(object):
         :return: XML request body
         :rtype: string
         """
-        return self._logout_request
+        pass
 
     @classmethod
     def get_id(cls, request):
@@ -140,9 +136,7 @@ class OneLogin_Saml2_Logout_Request(object):
         :return: string ID
         :rtype: str object
         """
-
-        elem = OneLogin_Saml2_XML.to_etree(request)
-        return elem.get("ID", None)
+        pass
 
     @classmethod
     def get_nameid_data(cls, request, key=None):
@@ -155,32 +149,7 @@ class OneLogin_Saml2_Logout_Request(object):
         :return: Name ID Data (Value, Format, NameQualifier, SPNameQualifier)
         :rtype: dict
         """
-        elem = OneLogin_Saml2_XML.to_etree(request)
-        name_id = None
-        encrypted_entries = OneLogin_Saml2_XML.query(elem, "/samlp:LogoutRequest/saml:EncryptedID")
-
-        if len(encrypted_entries) == 1:
-            if key is None:
-                raise OneLogin_Saml2_Error("Private Key is required in order to decrypt the NameID, check settings", OneLogin_Saml2_Error.PRIVATE_KEY_NOT_FOUND)
-
-            encrypted_data_nodes = OneLogin_Saml2_XML.query(elem, "/samlp:LogoutRequest/saml:EncryptedID/xenc:EncryptedData")
-            if len(encrypted_data_nodes) == 1:
-                encrypted_data = encrypted_data_nodes[0]
-                name_id = OneLogin_Saml2_Utils.decrypt_element(encrypted_data, key)
-        else:
-            entries = OneLogin_Saml2_XML.query(elem, "/samlp:LogoutRequest/saml:NameID")
-            if len(entries) == 1:
-                name_id = entries[0]
-
-        if name_id is None:
-            raise OneLogin_Saml2_ValidationError("NameID not found in the Logout Request", OneLogin_Saml2_ValidationError.NO_NAMEID)
-
-        name_id_data = {"Value": OneLogin_Saml2_XML.element_text(name_id)}
-        for attr in ["Format", "SPNameQualifier", "NameQualifier"]:
-            if attr in name_id.attrib:
-                name_id_data[attr] = name_id.attrib[attr]
-
-        return name_id_data
+        pass
 
     @classmethod
     def get_nameid(cls, request, key=None):
@@ -193,8 +162,7 @@ class OneLogin_Saml2_Logout_Request(object):
         :return: Name ID Value
         :rtype: string
         """
-        name_id = cls.get_nameid_data(request, key)
-        return name_id["Value"]
+        pass
 
     @classmethod
     def get_nameid_format(cls, request, key=None):
@@ -207,11 +175,7 @@ class OneLogin_Saml2_Logout_Request(object):
         :return: Name ID Format
         :rtype: string
         """
-        name_id_format = None
-        name_id_data = cls.get_nameid_data(request, key)
-        if name_id_data and "Format" in name_id_data.keys():
-            name_id_format = name_id_data["Format"]
-        return name_id_format
+        pass
 
     @classmethod
     def get_issuer(cls, request):
@@ -222,13 +186,7 @@ class OneLogin_Saml2_Logout_Request(object):
         :return: The Issuer
         :rtype: string
         """
-
-        elem = OneLogin_Saml2_XML.to_etree(request)
-        issuer = None
-        issuer_nodes = OneLogin_Saml2_XML.query(elem, "/samlp:LogoutRequest/saml:Issuer")
-        if len(issuer_nodes) == 1:
-            issuer = OneLogin_Saml2_XML.element_text(issuer_nodes[0])
-        return issuer
+        pass
 
     @classmethod
     def get_session_indexes(cls, request):
@@ -239,13 +197,7 @@ class OneLogin_Saml2_Logout_Request(object):
         :return: The SessionIndex value
         :rtype: list
         """
-
-        elem = OneLogin_Saml2_XML.to_etree(request)
-        session_indexes = []
-        session_index_nodes = OneLogin_Saml2_XML.query(elem, "/samlp:LogoutRequest/samlp:SessionIndex")
-        for session_index_node in session_index_nodes:
-            session_indexes.append(OneLogin_Saml2_XML.element_text(session_index_node))
-        return session_indexes
+        pass
 
     def is_valid(self, request_data, raise_exceptions=False):
         """
@@ -259,75 +211,16 @@ class OneLogin_Saml2_Logout_Request(object):
         :return: If the Logout Request is or not valid
         :rtype: boolean
         """
-        self._error = None
-        try:
-            root = OneLogin_Saml2_XML.to_etree(self._logout_request)
-
-            idp_data = self._settings.get_idp_data()
-            idp_entity_id = idp_data["entityId"]
-
-            get_data = ("get_data" in request_data and request_data["get_data"]) or dict()
-
-            if self._settings.is_strict():
-                res = OneLogin_Saml2_XML.validate_xml(root, "saml-schema-protocol-2.0.xsd", self._settings.is_debug_active())
-                if isinstance(res, str):
-                    raise OneLogin_Saml2_ValidationError("Invalid SAML Logout Request. Not match the saml-schema-protocol-2.0.xsd", OneLogin_Saml2_ValidationError.INVALID_XML_FORMAT)
-
-                security = self._settings.get_security_data()
-
-                current_url = OneLogin_Saml2_Utils.get_self_url_no_query(request_data)
-
-                # Check NotOnOrAfter
-                if root.get("NotOnOrAfter", None):
-                    na = OneLogin_Saml2_Utils.parse_SAML_to_time(root.get("NotOnOrAfter"))
-                    if na <= OneLogin_Saml2_Utils.now():
-                        raise OneLogin_Saml2_ValidationError("Could not validate timestamp: expired. Check system clock.)", OneLogin_Saml2_ValidationError.RESPONSE_EXPIRED)
-
-                # Check destination
-                destination = root.get("Destination", None)
-                if destination:
-                    if not OneLogin_Saml2_Utils.normalize_url(url=destination).startswith(OneLogin_Saml2_Utils.normalize_url(url=current_url)):
-                        raise OneLogin_Saml2_ValidationError(
-                            "The LogoutRequest was received at "
-                            "%(currentURL)s instead of %(destination)s"
-                            % {
-                                "currentURL": current_url,
-                                "destination": destination,
-                            },
-                            OneLogin_Saml2_ValidationError.WRONG_DESTINATION,
-                        )
-
-                # Check issuer
-                issuer = self.get_issuer(root)
-                if issuer is not None and issuer != idp_entity_id:
-                    raise OneLogin_Saml2_ValidationError(
-                        "Invalid issuer in the Logout Request (expected %(idpEntityId)s, got %(issuer)s)" % {"idpEntityId": idp_entity_id, "issuer": issuer},
-                        OneLogin_Saml2_ValidationError.WRONG_ISSUER,
-                    )
-
-                if security["wantMessagesSigned"]:
-                    if "Signature" not in get_data:
-                        raise OneLogin_Saml2_ValidationError("The Message of the Logout Request is not signed and the SP require it", OneLogin_Saml2_ValidationError.NO_SIGNED_MESSAGE)
-
-            return True
-        except Exception as err:
-            # pylint: disable=R0801
-            self._error = str(err)
-            debug = self._settings.is_debug_active()
-            if debug:
-                print(err)
-            if raise_exceptions:
-                raise
-            return False
+        pass
 
     def get_error(self):
         """
         After executing a validation process, if it fails this method returns the cause
         """
-        return self._error
+        pass
 
     def _generate_request_id(self):
         """
         Generate an unique logout request ID.
         """
-        return OneLogin_Saml2_Utils.generate_unique_id()
+        pass

@@ -58,14 +58,7 @@ class OneLogin_Saml2_XML(object):
         :returns: the root node
         :rtype: OneLogin_Saml2_XML._element_class
         """
-        if isinstance(xml, OneLogin_Saml2_XML._element_class):
-            return xml
-        if isinstance(xml, OneLogin_Saml2_XML._bytes_class):
-            return OneLogin_Saml2_XML._parse_etree(xml, forbid_dtd=True, forbid_entities=True)
-        if isinstance(xml, OneLogin_Saml2_XML._text_class):
-            return OneLogin_Saml2_XML._parse_etree(compat.to_bytes(xml), forbid_dtd=True, forbid_entities=True)
-
-        raise ValueError("unsupported type %r" % type(xml))
+        pass
 
     @staticmethod
     def validate_xml(xml, schema, debug=False):
@@ -80,26 +73,7 @@ class OneLogin_Saml2_XML(object):
         :returns: Error code or the DomDocument of the xml
         :rtype: xml.dom.minidom.Document
         """
-
-        assert isinstance(schema, compat.str_type)
-        try:
-            xml = OneLogin_Saml2_XML.to_etree(xml)
-        except Exception as e:
-            if debug:
-                print(e)
-            return "unloaded_xml"
-
-        schema_file = join(dirname(__file__), "schemas", schema)
-        with open(schema_file, "r") as f_schema:
-            xmlschema = OneLogin_Saml2_XML._schema_class(etree.parse(f_schema))
-
-        if not xmlschema.validate(xml):
-            if debug:
-                print("Errors validating the metadata: ")
-                for error in xmlschema.error_log:
-                    print(error.message)
-            return "invalid_xml"
-        return xml
+        pass
 
     @staticmethod
     def query(dom, query, context=None, tagid=None):
@@ -121,15 +95,7 @@ class OneLogin_Saml2_XML(object):
         :returns: The queried nodes
         :rtype: list
         """
-        if context is None:
-            source = dom
-        else:
-            source = context
-
-        if tagid is None:
-            return source.xpath(query, namespaces=OneLogin_Saml2_Constants.NSMAP)
-        else:
-            return source.xpath(query, tagid=tagid, namespaces=OneLogin_Saml2_Constants.NSMAP)
+        pass
 
     @staticmethod
     def cleanup_namespaces(tree_or_element, top_nsmap=None, keep_ns_prefixes=None):
@@ -153,19 +119,9 @@ class OneLogin_Saml2_XML(object):
 
     @staticmethod
     def extract_tag_text(xml, tagname):
-        open_tag = compat.to_bytes("<%s" % tagname)
-        close_tag = compat.to_bytes("</%s>" % tagname)
-
-        xml = OneLogin_Saml2_XML.to_string(xml)
-        start = xml.find(open_tag)
-        assert start != -1
-
-        end = xml.find(close_tag, start) + len(close_tag)
-        assert end != -1
-        return compat.to_string(xml[start:end])
+        pass
 
     @staticmethod
     def element_text(node):
         # Double check, the LXML Parser already removes comments
-        etree.strip_tags(node, etree.Comment)
-        return node.text
+        pass
